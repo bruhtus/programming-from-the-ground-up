@@ -81,6 +81,15 @@ file_name:
 # No .text section in the book but we still can execute this?
 # The only noticeable difference is when using `objdump -d`, which only show
 # instructions on .text section (?).
+#
+# Looks like when linux load x86 32-bit executable on a x86 64-bit platform, the
+# read section are mapped as executable for compatibility. 32-bit program need
+# to explicitly treating read section as only readable and not executable by
+# including a GNU_STACK program header like this:
+# .section .note.GNU-stack,"",@progbits
+#
+# We can observe this with `readelf -lW` and `gdb` (with `info proc mappings`
+# command).
 .globl _start
 _start:
 movl %esp, %ebp
